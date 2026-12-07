@@ -11,3 +11,6 @@ COPY . .
 
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8000 8501
+
+# single-port start for Render; docker-compose overrides this with one command per service
+CMD ["sh", "start.sh"]

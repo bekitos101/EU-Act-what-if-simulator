@@ -1,0 +1,19 @@
+# Render blueprint: one Docker web service (API + Streamlit UI in one container, see start.sh).
+# In Render: New > Blueprint > pick this repo. OPENAI_API_KEY is asked for once and stored as
+# a secret; it is never in the repo.
+services:
+  - type: web
+    name: eu-ai-act-simulator
+    runtime: docker
+    plan: free
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gpt-4.1-mini
+      - key: LLM_SAMPLES
+        value: "3"
+      # llm = live analysis with the key above; mock = recorded examples only, no key needed
+      - key: EXTRACTOR
+        value: llm

@@ -10,7 +10,7 @@ only sold it to retailers?"*, *"how could we avoid being high-risk?"*.
 > documentation tool without legal effect. Scope: Art. 5, Art. 6(2)-(4) with Annex III,
 > Art. 50, and the application dates in Art. 111(4) and Art. 113.
 
-- **Live demo:** _TODO: Hugging Face Spaces URL_
+- **Live demo:** _TODO: Render URL_
 - **Demo video (3 min):** _TODO_
 - **Lessons learned:** [Experiences and lessons learned](#experiences-and-lessons-learned)
 
@@ -352,6 +352,7 @@ python scripts/evaluate.py --mock --fixtures data/recordings/extractions/qwen3.5
 | 📊 | **scikit-learn** | macro-F1 and AUROC in the evaluation |
 | 📗 | **openpyxl** | Excel export of the results |
 | 🐳 | **Docker** / Docker Compose | container for the API and the UI |
+| ☁️ | **Render** | hosting of the live demo (one Docker web service) |
 | 🧹 | **Ruff** | linting and import order |
 | 🧠 | **Claude Code** | AI coding assistant and agents used during development (see [lessons learned](#experiences-and-lessons-learned)) |
 
@@ -409,6 +410,21 @@ docker compose up --build
 ```
 
 The UI is at <http://localhost:8501> and the API at <http://localhost:8000/docs>.
+
+### Deploy to Render
+
+The repo contains a Render blueprint (`render.yaml`). Render gives a service one public port,
+so the container starts the API on `localhost:8000` and serves the Streamlit UI on Render's
+port (`start.sh`).
+
+1. Push the repo to GitHub.
+2. In Render: **New → Blueprint**, pick the repo, and enter `OPENAI_API_KEY` when asked (it is
+   stored as a secret, never in the repo).
+3. Render builds the Dockerfile and gives the app a URL. Free instances sleep after 15 minutes
+   without traffic; the first request after that takes about a minute.
+
+To run the demo without a key, set `EXTRACTOR=mock` in the service's environment: the examples
+then replay recorded answers.
 
 ### Without an API key (mock mode)
 
