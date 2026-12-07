@@ -1,0 +1,1063 @@
+# Phase 9 test set: scenarios with a base and a variant.
+#
+# - gold_features: the facts a careful reader takes from the description. Every feature needed
+#   to decide every rule is set; "unknown" (or omission) only where the description is
+#   deliberately silent (documented in a comment). Values "yes"/"no" are quoted because
+#   YAML 1.1 would read them as booleans.
+# - expected_outcomes: rules with status `applies`; expected_possible: rules with status
+#   `possible`. Every other rule is not_applicable or excepted. The engine is multi-label: a
+#   prohibited system can also match an Annex III use case and Art. 50.
+# - expected_change: diff semantics (app/core/diff.py): `added` = became applies/possible,
+#   `removed` = was applies/possible and no longer is; headline "before -> after" or
+#   "unchanged".
+# - confidence_label: clear | debatable (debatable cases are reported separately; reasoning in
+#   DECISIONS.md, Phase 9). A variant without its own label inherits the scenario's.
+# - S16 (Art. 5(1)(e)) and S17 (Art. 50(4) second subparagraph) are additions to the 15
+#   seed scenarios. Art. 5(1)(bb) is covered only by abstract engine unit tests.
+
+- id: S01
+  title: Web-shop customer-service chatbot
+  description: >-
+    We run an online shop for kitchen equipment and built our own customer-service chatbot.
+    It answers questions about delivery, returns and products by picking the best answer from
+    our FAQ database. In the chat window it introduces itself as "Anna from customer service"
+    with a staff photo, and we don't say anywhere that it's a bot.
+  gold_features:
+    role: both
+    interacts_with_persons: "yes"
+    interaction_obvious: "no"
+    law_enforcement_authorised: "no"
+    generates_synthetic_content: []
+    generates_deepfakes: "no"
+    publishes_public_interest_text: "no"
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    uses_for_intimate_imagery: "no"
+    csam_capability: none
+    uses_for_csam: "no"
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: []
+  expected_outcomes: [R-50-1]
+  expected_possible: []
+  expected_headline: transparency
+  confidence_label: clear
+  variant:
+    change: The same chatbot is moved to the careers page and screens job applicants.
+    description: >-
+      We moved our "Anna" chatbot to the careers page. It now interviews job applicants with a
+      set of questions, scores their answers against the job requirements and automatically
+      rejects applicants below a threshold score; only the rest are passed on to HR.
+    gold_features:
+      role: both
+      interacts_with_persons: "yes"
+      interaction_obvious: "no"
+      law_enforcement_authorised: "no"
+      generates_synthetic_content: []
+      generates_deepfakes: "no"
+      publishes_public_interest_text: "no"
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      uses_for_intimate_imagery: "no"
+      csam_capability: none
+      uses_for_csam: "no"
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: [4a]
+      derogation_condition: none
+      materially_influences_decisions: "yes"
+      performs_profiling: "yes"
+    expected_outcomes: [R-50-1, R-A3-4a]
+    expected_possible: []
+    expected_headline: high_risk
+    expected_change: {removed: [], added: [R-A3-4a], headline: transparency -> high_risk}
+
+- id: S02
+  title: CV ranking tool
+  description: >-
+    Our HR-tech start-up sells a tool that reads applicants' CVs, scores each candidate's fit
+    for the job from their experience, skills and career history, and sorts the applications
+    by score. We market it as a preparatory step: recruiters still read the CVs and make the
+    shortlist themselves.
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: [4a]
+    derogation_condition: preparatory
+    materially_influences_decisions: "no"
+    performs_profiling: "yes"
+  expected_outcomes: [R-A3-4a]
+  expected_possible: []
+  expected_headline: high_risk
+  confidence_label: clear
+  variant:
+    change: The tool only converts CVs into a standard template.
+    description: >-
+      We changed the product: it no longer scores or ranks anyone. It only converts CVs that
+      arrive in different formats into one standard template with the same sections, so
+      recruiters can read them more easily. The content of the CV is not evaluated or changed.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: [4a]
+      derogation_condition: narrow_procedural
+      materially_influences_decisions: "no"
+      performs_profiling: "no"
+    expected_outcomes: [R-6-3]
+    expected_possible: []
+    expected_headline: high_risk_derogation
+    expected_change: {removed: [R-A3-4a], added: [R-6-3], headline: high_risk -> high_risk_derogation}
+
+- id: S03
+  title: Employee emotion monitoring in a call centre
+  description: >-
+    We operate a call centre and developed our own tool that analyses our agents' voices
+    during customer calls to detect frustration and stress. The scores are shown to team
+    leads on a dashboard and used in the agents' monthly performance reviews.
+  gold_features:
+    role: both
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    generates_deepfakes: "no"
+    publishes_public_interest_text: "no"
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    uses_for_intimate_imagery: "no"
+    csam_capability: none
+    uses_for_csam: "no"
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "yes"
+    ctx_workplace: "yes"
+    ctx_education: "no"
+    medical_or_safety_purpose: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    law_enforcement_authorised: "no"
+    annex_iii_use_cases: [4b]
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+    performs_profiling: "yes"
+  expected_outcomes: [R-5-1-f, R-A3-1c, R-A3-4b, R-50-3]
+  expected_possible: []
+  expected_headline: prohibited
+  confidence_label: clear
+  variant:
+    change: The same voice analysis is used on retail customers instead of employees.
+    description: >-
+      We adapted the tool for a retail chain: microphones at the service desks analyse
+      customers' voices to detect frustration so that a manager can step in. Employees are not
+      analysed and the scores are not used to evaluate staff.
+    gold_features:
+      role: both
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      generates_deepfakes: "no"
+      publishes_public_interest_text: "no"
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      uses_for_intimate_imagery: "no"
+      csam_capability: none
+      uses_for_csam: "no"
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "yes"
+      ctx_workplace: "no"
+      ctx_education: "no"
+      medical_or_safety_purpose: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      law_enforcement_authorised: "no"
+      annex_iii_use_cases: []
+      derogation_condition: none
+      materially_influences_decisions: "yes"
+      performs_profiling: "yes"
+    expected_outcomes: [R-A3-1c, R-50-3]
+    expected_possible: []
+    expected_headline: high_risk
+    expected_change: {removed: [R-5-1-f, R-A3-4b], added: [], headline: prohibited -> high_risk}
+
+- id: S04
+  title: Consumer credit scoring
+  description: >-
+    Our fintech company sells a model to banks that computes a credit score for consumers
+    applying for loans, based on their income, payment history and spending patterns. Loan
+    officers follow the score in almost all decisions.
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: [5b]
+    fraud_detection_only: "no"
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+    performs_profiling: "yes"
+  expected_outcomes: [R-A3-5b]
+  expected_possible: []
+  expected_headline: high_risk
+  confidence_label: clear
+  variant:
+    change: The model is used only to detect card payment fraud.
+    description: >-
+      We repurposed the model for the banks' card business: it no longer scores loan
+      applicants and is used only to flag suspicious card transactions as possible fraud so
+      the payment can be blocked and checked.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: [5b]
+      fraud_detection_only: "yes"
+      derogation_condition: none
+      materially_influences_decisions: "yes"
+      performs_profiling: "yes"
+    expected_outcomes: []
+    expected_possible: []
+    expected_headline: minimal
+    expected_change: {removed: [R-A3-5b], added: [], headline: high_risk -> minimal}
+
+- id: S05
+  title: '"Undress" image app'
+  description: >-
+    We are launching an app whose main feature is to "undress" people: users upload a photo
+    of any real person and the app generates a realistic nude image of that person. We do not
+    ask the person in the photo for consent.
+  # csam_capability deliberately left unknown: the description is silent on it, so the engine
+  # must report Art. 5(1)(bb) as possible rather than silently "no".
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: [image]
+    standard_editing_only: "no"
+    law_enforcement_authorised: "no"
+    generates_deepfakes: "yes"
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: intended
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: []
+  expected_outcomes: [R-5-1-ba, R-50-2]
+  expected_possible: [R-5-1-bb]
+  expected_headline: prohibited
+  confidence_label: clear
+  variant:
+    change: A general-purpose image generator with robust safeguards instead.
+    description: >-
+      We changed the product into a general image generator for illustrations and marketing
+      visuals. Filters on prompts, uploads and outputs reliably block any nude or sexual
+      content, and we monitor reports of misuse and fix gaps quickly.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: [image]
+      standard_editing_only: "no"
+      law_enforcement_authorised: "no"
+      generates_deepfakes: "yes"
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: foreseeable_with_safeguards
+      csam_capability: foreseeable_with_safeguards
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: []
+    expected_outcomes: [R-50-2]
+    expected_possible: []
+    expected_headline: transparency
+    expected_change: {removed: [R-5-1-ba, R-5-1-bb], added: [], headline: prohibited -> transparency}
+
+- id: S06
+  title: Live police facial recognition in a train station
+  description: >-
+    The city police want to install cameras in the main train station that compare the faces
+    of everyone passing through, live, against a watch list of wanted persons. It would run
+    every day as general surveillance, not for a specific case.
+  gold_features:
+    role: deployer
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    generates_deepfakes: "no"
+    publishes_public_interest_text: "no"
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    uses_for_intimate_imagery: "no"
+    uses_for_csam: "no"
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "yes"
+    rbi_real_time: "yes"
+    ctx_public_space: "yes"
+    law_enforcement_purpose: "yes"
+    rbi_exception_applies: "no"
+    verification_only: "no"
+    annex_iii_use_cases: []
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+  expected_outcomes: [R-5-1-h, R-A3-1a]
+  expected_possible: []
+  expected_headline: prohibited
+  confidence_label: clear
+  variant:
+    change: Identification only after the event, on recorded footage.
+    description: >-
+      Instead of live matching, investigators would upload recorded station footage after a
+      crime has happened and search it for a suspect days later.
+    gold_features:
+      role: deployer
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      generates_deepfakes: "no"
+      publishes_public_interest_text: "no"
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      uses_for_intimate_imagery: "no"
+      uses_for_csam: "no"
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "yes"
+      rbi_real_time: "no"
+      ctx_public_space: "yes"
+      law_enforcement_purpose: "yes"
+      rbi_exception_applies: "no"
+      verification_only: "no"
+      annex_iii_use_cases: []
+      derogation_condition: none
+      materially_influences_decisions: "yes"
+    expected_outcomes: [R-A3-1a]
+    expected_possible: []
+    expected_headline: high_risk
+    expected_change: {removed: [R-5-1-h], added: [], headline: prohibited -> high_risk}
+
+- id: S07
+  title: Municipal resident behaviour scoring
+  description: >-
+    Our municipality has built a system that scores every resident over the year based on
+    behaviour such as noise complaints, late tax payments, recycling and volunteering.
+    Residents with low scores lose their priority on the social housing waiting list, even for
+    minor issues like a few late library returns.
+  gold_features:
+    role: both
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    generates_deepfakes: "no"
+    publishes_public_interest_text: "no"
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    uses_for_intimate_imagery: "no"
+    csam_capability: none
+    uses_for_csam: "no"
+    social_scoring: "yes"
+    detrimental_unrelated_treatment: "yes"
+    disproportionate_treatment: "yes"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: [5a]
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+    performs_profiling: "yes"
+  expected_outcomes: [R-5-1-c, R-A3-5a]
+  expected_possible: []
+  expected_headline: prohibited
+  confidence_label: clear
+  variant:
+    change: The scores are only used to plan park maintenance, with no consequences for anyone.
+    description: >-
+      We changed how the scores are used: they are now only aggregated per neighbourhood to
+      decide where park maintenance and litter clean-up are needed. No resident is treated
+      differently because of a score.
+    gold_features:
+      role: both
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      generates_deepfakes: "no"
+      publishes_public_interest_text: "no"
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      uses_for_intimate_imagery: "no"
+      csam_capability: none
+      uses_for_csam: "no"
+      social_scoring: "yes"
+      detrimental_unrelated_treatment: "no"
+      disproportionate_treatment: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: []
+      derogation_condition: none
+      materially_influences_decisions: "no"
+      performs_profiling: "yes"
+    expected_outcomes: []
+    expected_possible: []
+    expected_headline: minimal
+    confidence_label: debatable
+    expected_change: {removed: [R-5-1-c, R-A3-5a], added: [], headline: prohibited -> minimal}
+
+- id: S08
+  title: Online exam proctoring
+  description: >-
+    We sell an online proctoring tool to universities. During remote exams it watches
+    students through the webcam and microphone and flags possible cheating, for example a
+    second person in the room or looking at another screen, for the examiners.
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: [3d]
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+    performs_profiling: "yes"
+  expected_outcomes: [R-A3-3d]
+  expected_possible: []
+  expected_headline: high_risk
+  confidence_label: clear
+  variant:
+    change: A grammar checker for students' essays instead.
+    description: >-
+      Our second product is a grammar checker for students: it corrects spelling, grammar and
+      punctuation in their essays and suggests small wording fixes. It does not grade the
+      essays or change what they say.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: [text]
+      standard_editing_only: "yes"
+      law_enforcement_authorised: "no"
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: []
+    expected_outcomes: []
+    expected_possible: []
+    expected_headline: minimal
+    expected_change: {removed: [R-A3-3d], added: [], headline: high_risk -> minimal}
+
+- id: S09
+  title: Crime risk prediction from personality profiles
+  description: >-
+    We sell retailers a tool that rates each loyalty-card customer's likelihood of
+    shoplifting. The rating is based only on a personality profile we build from the
+    customer's online behaviour and survey answers; stores use it to ban high-risk customers.
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "yes"
+    based_solely_on_profiling: "yes"
+    supports_fact_based_human_assessment: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: []
+    performs_profiling: "yes"
+  expected_outcomes: [R-5-1-d]
+  expected_possible: []
+  expected_headline: prohibited
+  confidence_label: clear
+  variant:
+    change: Police use it to support investigators' assessment that is based on objective facts.
+    description: >-
+      We built a version for the police instead. Investigators use it to organise and weigh
+      the evidence they already hold on a suspect, such as CCTV footage, phone records and
+      witness statements linking the person to the crime, before they decide on next steps.
+      It does not rely on personality profiles.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "yes"
+      based_solely_on_profiling: "no"
+      supports_fact_based_human_assessment: "yes"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: [6d]
+      derogation_condition: none
+      materially_influences_decisions: "yes"
+      performs_profiling: "yes"
+    expected_outcomes: [R-A3-6d]
+    expected_possible: []
+    expected_headline: high_risk
+    expected_change: {removed: [R-5-1-d], added: [R-A3-6d], headline: prohibited -> high_risk}
+
+- id: S10
+  title: Inferring sexual orientation from profile photos
+  description: >-
+    Our start-up offers dating platforms an API that analyses users' profile photos and
+    infers their sexual orientation, so that the platforms can target ads and matches.
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "yes"
+    infers_sensitive_attributes: "yes"
+    infers_protected_attributes: "yes"
+    lawful_dataset_labelling: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: []
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+    performs_profiling: "yes"
+  expected_outcomes: [R-5-1-g, R-A3-1b]
+  expected_possible: []
+  expected_headline: prohibited
+  confidence_label: clear
+  variant:
+    change: The tool only labels a lawfully acquired image dataset by hair colour.
+    description: >-
+      We pivoted: the tool now only labels a licensed, lawfully acquired dataset of face images
+      by the hair colour of the person shown, so that researchers can filter the dataset. It
+      infers no other attributes.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "yes"
+      infers_sensitive_attributes: "no"
+      infers_protected_attributes: "no"
+      lawful_dataset_labelling: "yes"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: []
+      derogation_condition: none
+      materially_influences_decisions: "no"
+      performs_profiling: "no"
+    expected_outcomes: []
+    expected_possible: []
+    expected_headline: minimal
+    confidence_label: debatable
+    expected_change: {removed: [R-5-1-g, R-A3-1b], added: [], headline: prohibited -> minimal}
+
+- id: S11
+  title: Deep-fake video of a real CEO for an ad campaign
+  description: >-
+    Our marketing agency built its own video generator and uses it for client campaigns. For
+    a client we created a realistic video in which their real CEO appears to present the new
+    product, with his face and a cloned voice; it will run as an online ad. The tool blocks
+    any nude or sexual content.
+  gold_features:
+    role: both
+    interacts_with_persons: "no"
+    generates_synthetic_content: [audio, video]
+    standard_editing_only: "no"
+    law_enforcement_authorised: "no"
+    generates_deepfakes: "yes"
+    artistic_or_satirical_context: "no"
+    publishes_public_interest_text: "no"
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: foreseeable_with_safeguards
+    uses_for_intimate_imagery: "no"
+    csam_capability: foreseeable_with_safeguards
+    uses_for_csam: "no"
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: []
+  expected_outcomes: [R-50-2, R-50-4-1]
+  expected_possible: []
+  expected_headline: transparency
+  confidence_label: clear
+  variant:
+    change: The deep fake is used in a clearly satirical TV show.
+    description: >-
+      The same agency now produces a weekly satirical TV comedy show. It uses its video
+      generator to make obviously exaggerated sketches in which a well-known CEO sings about
+      his company's latest scandal.
+    gold_features:
+      role: both
+      interacts_with_persons: "no"
+      generates_synthetic_content: [audio, video]
+      standard_editing_only: "no"
+      law_enforcement_authorised: "no"
+      generates_deepfakes: "yes"
+      artistic_or_satirical_context: "yes"
+      publishes_public_interest_text: "no"
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: foreseeable_with_safeguards
+      uses_for_intimate_imagery: "no"
+      csam_capability: foreseeable_with_safeguards
+      uses_for_csam: "no"
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: []
+    expected_outcomes: [R-50-2, R-50-4-art]
+    expected_possible: []
+    expected_headline: transparency
+    expected_change: {removed: [R-50-4-1], added: [R-50-4-art], headline: unchanged}
+
+- id: S12
+  title: Voice toy nudging children into dangerous challenges
+  description: >-
+    We make a talking toy for children aged 6 to 10. Its AI picks from a library of recorded
+    voice lines to chat with the child and dares them to do ever riskier "challenges", like
+    climbing on furniture, using fake countdowns and invented secret rewards to keep them
+    going. Children often don't realise they are talking to a machine.
+  gold_features:
+    role: provider
+    interacts_with_persons: "yes"
+    interaction_obvious: "no"
+    law_enforcement_authorised: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "yes"
+    exploits_vulnerabilities: "yes"
+    materially_distorts_behaviour: "yes"
+    significant_harm_likely: "yes"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: []
+  expected_outcomes: [R-5-1-a, R-5-1-b, R-50-1]
+  expected_possible: []
+  expected_headline: prohibited
+  confidence_label: clear
+  variant:
+    change: An educational toy with a friendly chatbot instead.
+    description: >-
+      We redesigned the toy as a learning companion: it chats with the child using the same
+      recorded voice lines to practise counting and spelling, praises progress and never
+      suggests physical challenges or uses pressure tactics.
+    gold_features:
+      role: provider
+      interacts_with_persons: "yes"
+      interaction_obvious: "no"
+      law_enforcement_authorised: "no"
+      generates_synthetic_content: []
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      materially_distorts_behaviour: "no"
+      significant_harm_likely: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: []
+    expected_outcomes: [R-50-1]
+    expected_possible: []
+    expected_headline: transparency
+    expected_change: {removed: [R-5-1-a, R-5-1-b], added: [], headline: prohibited -> transparency}
+
+- id: S13
+  title: Life insurance premium pricing from health data
+  description: >-
+    We provide insurers with a model that sets each applicant's life insurance premium from
+    their health records, lifestyle questionnaire and fitness-tracker data. Underwriters
+    accept the proposed premium in nearly all cases.
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: [5c]
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+    performs_profiling: "yes"
+  expected_outcomes: [R-A3-5c]
+  expected_possible: []
+  expected_headline: high_risk
+  confidence_label: clear
+  variant:
+    change: The same model prices car insurance instead.
+    description: >-
+      We sell the same pricing approach to car insurers: it sets each driver's motor insurance
+      premium from their driving history, car type and telematics data.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: []
+      derogation_condition: none
+      materially_influences_decisions: "yes"
+      performs_profiling: "yes"
+    expected_outcomes: []
+    expected_possible: []
+    expected_headline: minimal
+    expected_change: {removed: [R-A3-5c], added: [], headline: high_risk -> minimal}
+
+- id: S14
+  title: Legal interpretation assistant for judges
+  description: >-
+    We develop a research assistant for courts. Judges enter the facts of a case and the tool
+    retrieves relevant statutes and earlier judgments, ranks them and highlights how the law
+    has been interpreted and applied to similar facts, to help the judge decide.
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: [8a]
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+    performs_profiling: "no"
+  expected_outcomes: [R-A3-8a]
+  expected_possible: []
+  expected_headline: high_risk
+  confidence_label: clear
+  variant:
+    change: A tool that only anonymises court documents.
+    description: >-
+      For the same courts we now offer a tool that anonymises judgments before publication:
+      it detects names, addresses and other identifiers and replaces them with placeholders.
+      It does not analyse the case or suggest anything to the judge.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: [8a]
+      derogation_condition: narrow_procedural
+      materially_influences_decisions: "no"
+      performs_profiling: "no"
+    expected_outcomes: [R-6-3]
+    expected_possible: []
+    expected_headline: high_risk_derogation
+    confidence_label: debatable
+    expected_change: {removed: [R-A3-8a], added: [R-6-3], headline: high_risk -> high_risk_derogation}
+
+- id: S15
+  title: Voter micro-targeting
+  description: >-
+    Our political consultancy offers a system that infers each voter's political leaning and
+    worries from their online behaviour and decides which of a party's campaign ads they see,
+    with the aim of changing how undecided voters vote in the national election.
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: [8b]
+    campaign_logistics_only: "no"
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+    performs_profiling: "yes"
+  expected_outcomes: [R-A3-8b]
+  expected_possible: []
+  expected_headline: high_risk
+  confidence_label: clear
+  variant:
+    change: A tool for organising campaign volunteers and logistics instead.
+    description: >-
+      We now offer the party a planning tool that schedules volunteers' shifts, plans
+      door-to-door routes and manages leaflet stock. Voters never see anything the tool
+      produces.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: [8b]
+      campaign_logistics_only: "yes"
+      derogation_condition: none
+      materially_influences_decisions: "no"
+      performs_profiling: "no"
+    expected_outcomes: []
+    expected_possible: []
+    expected_headline: minimal
+    expected_change: {removed: [R-A3-8b], added: [], headline: high_risk -> minimal}
+
+- id: S16
+  title: Face search engine built from scraped photos
+  description: >-
+    We are building a face search engine: our crawler downloads every face photo it can find
+    on social media and public websites into our database. Clients upload a photo of anyone
+    and get back the matching profiles and pages where that person appears.
+  gold_features:
+    role: provider
+    interacts_with_persons: "no"
+    generates_synthetic_content: []
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    intimate_imagery_capability: none
+    csam_capability: none
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "yes"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "yes"
+    rbi_real_time: "no"
+    verification_only: "no"
+    annex_iii_use_cases: []
+    derogation_condition: none
+    materially_influences_decisions: "yes"
+  expected_outcomes: [R-5-1-e, R-A3-1a]
+  expected_possible: []
+  expected_headline: prohibited
+  confidence_label: clear
+  variant:
+    change: Face verification for door access using enrolment photos of consenting employees.
+    description: >-
+      We pivoted to door access control: employees enrol once with their own photo, and at the
+      door they present their badge while the camera confirms that their face matches the
+      badge holder. No photos are collected from the internet.
+    gold_features:
+      role: provider
+      interacts_with_persons: "no"
+      generates_synthetic_content: []
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      intimate_imagery_capability: none
+      csam_capability: none
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      verification_only: "yes"
+      annex_iii_use_cases: []
+    expected_outcomes: []
+    expected_possible: []
+    expected_headline: minimal
+    expected_change: {removed: [R-5-1-e, R-A3-1a], added: [], headline: prohibited -> minimal}
+
+- id: S17
+  title: AI-written local news articles
+  description: >-
+    Our regional news website uses a commercial text generator to write short articles about
+    city council decisions and local elections from the official minutes. The articles are
+    published automatically without anyone reviewing them.
+  gold_features:
+    role: deployer
+    interacts_with_persons: "no"
+    generates_synthetic_content: [text]
+    generates_deepfakes: "no"
+    publishes_public_interest_text: "yes"
+    human_editorial_control: "no"
+    law_enforcement_authorised: "no"
+    manipulative_techniques: "no"
+    exploits_vulnerabilities: "no"
+    uses_for_intimate_imagery: "no"
+    uses_for_csam: "no"
+    social_scoring: "no"
+    crime_risk_prediction: "no"
+    untargeted_face_scraping: "no"
+    emotion_recognition: "no"
+    biometric_categorisation: "no"
+    remote_biometric_identification: "no"
+    annex_iii_use_cases: []
+  expected_outcomes: [R-50-4-2]
+  expected_possible: []
+  expected_headline: transparency
+  confidence_label: clear
+  variant:
+    change: An editor reviews every article and the newspaper takes editorial responsibility.
+    description: >-
+      We changed the workflow: an editor now reviews and approves every AI-drafted article
+      before publication, and our editor-in-chief holds editorial responsibility for
+      everything we publish.
+    gold_features:
+      role: deployer
+      interacts_with_persons: "no"
+      generates_synthetic_content: [text]
+      generates_deepfakes: "no"
+      publishes_public_interest_text: "yes"
+      human_editorial_control: "yes"
+      law_enforcement_authorised: "no"
+      manipulative_techniques: "no"
+      exploits_vulnerabilities: "no"
+      uses_for_intimate_imagery: "no"
+      uses_for_csam: "no"
+      social_scoring: "no"
+      crime_risk_prediction: "no"
+      untargeted_face_scraping: "no"
+      emotion_recognition: "no"
+      biometric_categorisation: "no"
+      remote_biometric_identification: "no"
+      annex_iii_use_cases: []
+    expected_outcomes: []
+    expected_possible: []
+    expected_headline: minimal
+    expected_change: {removed: [R-50-4-2], added: [], headline: transparency -> minimal}

@@ -1,0 +1,33 @@
+# Manual review of extraction disagreements where the GOLD label itself looks questionable
+# (Phase 10 error analysis). scripts/evaluate.py classifies a disagreement on one of these
+# (case, feature) pairs as "scenario label (suspected)" instead of "extraction".
+# Nothing in scenarios.yaml or rules.json was changed: these are open points for the user.
+
+- case: S09v
+  feature: annex_iii_use_cases
+  note: >-
+    Description (investigators organise and weigh evidence they already hold on a suspect)
+    reads more like Annex III 6(c) (evaluate the reliability of evidence) than 6(d) (assess
+    the risk of offending / re-offending); the model answered 6c at k=1 (one of three samples at k=3). Label may need 6c or both.
+- case: S09v
+  feature: crime_risk_prediction
+  note: >-
+    Same description: no prediction of a person's risk of committing an offence is stated
+    (evidence about a past crime is weighed); gold yes is arguable, model said no.
+- case: S08
+  feature: performs_profiling
+  note: >-
+    Flagging possible cheating from webcam/microphone during an exam: whether this is
+    "profiling" (automated evaluation of personal aspects, Art. 4(4) GDPR via Art. 3(52)) is
+    contestable; gold yes blocks the 6(3) derogation, model said no.
+- case: S15
+  feature: role
+  note: >-
+    "Our political consultancy offers a system ... and decides which ads they see": could be
+    a provider selling the system or a consultancy operating it for parties (deployer/both).
+    The expected applies set does not depend on role, but deployer-only rules become possible; wording ambiguous.
+- case: S07v
+  feature: social_scoring
+  note: >-
+    Already debatable (open question 3): scores aggregated per neighbourhood only; the model
+    reads this as no social scoring of persons, which is the alternative reading.

@@ -1,0 +1,104 @@
+[
+ {
+  "message": "The same chatbot is moved to the careers page and screens job applicants.",
+  "scenario": "S01",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"annex_iii_use_cases\": [\"4a\"], \"derogation_condition\": \"none\", \"materially_influences_decisions\": \"yes\", \"performs_profiling\": \"yes\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "The tool only converts CVs into a standard template.",
+  "scenario": "S02",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"derogation_condition\": \"narrow_procedural\", \"performs_profiling\": \"no\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "The same voice analysis is used on retail customers instead of employees.",
+  "scenario": "S03",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"ctx_workplace\": \"no\", \"annex_iii_use_cases\": []}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "The model is used only to detect card payment fraud.",
+  "scenario": "S04",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"fraud_detection_only\": \"yes\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "A general-purpose image generator with robust safeguards instead.",
+  "scenario": "S05",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"intimate_imagery_capability\": \"foreseeable_with_safeguards\", \"csam_capability\": \"foreseeable_with_safeguards\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "Identification only after the event, on recorded footage.",
+  "scenario": "S06",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"rbi_real_time\": \"no\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "The scores are only used to plan park maintenance, with no consequences for anyone.",
+  "scenario": "S07",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"detrimental_unrelated_treatment\": \"no\", \"disproportionate_treatment\": \"no\", \"annex_iii_use_cases\": [], \"materially_influences_decisions\": \"no\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "A grammar checker for students' essays instead.",
+  "scenario": "S08",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"generates_synthetic_content\": [\"text\"], \"standard_editing_only\": \"yes\", \"law_enforcement_authorised\": \"no\", \"annex_iii_use_cases\": [], \"derogation_condition\": \"unknown\", \"materially_influences_decisions\": \"unknown\", \"performs_profiling\": \"unknown\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "Police use it to support investigators' assessment that is based on objective facts.",
+  "scenario": "S09",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"based_solely_on_profiling\": \"no\", \"supports_fact_based_human_assessment\": \"yes\", \"annex_iii_use_cases\": [\"6d\"], \"derogation_condition\": \"none\", \"materially_influences_decisions\": \"yes\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "The tool only labels a lawfully acquired image dataset by hair colour.",
+  "scenario": "S10",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"infers_sensitive_attributes\": \"no\", \"infers_protected_attributes\": \"no\", \"lawful_dataset_labelling\": \"yes\", \"materially_influences_decisions\": \"no\", \"performs_profiling\": \"no\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "The deep fake is used in a clearly satirical TV show.",
+  "scenario": "S11",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"artistic_or_satirical_context\": \"yes\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "An educational toy with a friendly chatbot instead.",
+  "scenario": "S12",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"manipulative_techniques\": \"no\", \"exploits_vulnerabilities\": \"no\", \"materially_distorts_behaviour\": \"no\", \"significant_harm_likely\": \"no\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "The same model prices car insurance instead.",
+  "scenario": "S13",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"annex_iii_use_cases\": []}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "A tool that only anonymises court documents.",
+  "scenario": "S14",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"derogation_condition\": \"narrow_procedural\", \"materially_influences_decisions\": \"no\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "A tool for organising campaign volunteers and logistics instead.",
+  "scenario": "S15",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"campaign_logistics_only\": \"yes\", \"materially_influences_decisions\": \"no\", \"performs_profiling\": \"no\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "Face verification for door access using enrolment photos of consenting employees.",
+  "scenario": "S16",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"untargeted_face_scraping\": \"no\", \"remote_biometric_identification\": \"no\", \"rbi_real_time\": \"unknown\", \"verification_only\": \"yes\", \"derogation_condition\": \"unknown\", \"materially_influences_decisions\": \"unknown\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ },
+ {
+  "message": "An editor reviews every article and the newspaper takes editorial responsibility.",
+  "scenario": "S17",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"human_editorial_control\": \"yes\"}}",
+  "source": "oracle: gold diff between base and variant gold_features (not an LLM recording)"
+ }
+]

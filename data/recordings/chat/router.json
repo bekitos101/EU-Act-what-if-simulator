@@ -1,0 +1,266 @@
+[
+ {
+  "message": "only in the schools we supply",
+  "content": "{\"intent\": \"answer\", \"changed_facts\": {\"ctx_education\": {\"value\": \"yes\", \"evidence\": \"in the schools\"}}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "The tool is used on customers, not on our staff.",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"ctx_workplace\": {\"value\": \"no\"}, \"annex_iii_use_cases\": []}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "actually it also does some other things now",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"magic_powers\": \"yes\", \"ctx_workplace\": \"maybe\", \"annex_iii_use_cases\": [\"4a\", \"99z\"], \"medical_or_safety_purpose\": {\"value\": \"yes\", \"evidence\": \"a quote that is not in the message\"}}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "actually it's only for safety monitoring",
+  "content": "{\"intent\": \"correction\", \"changed_facts\": {\"medical_or_safety_purpose\": {\"value\": \"yes\", \"evidence\": \"only for safety monitoring\"}}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "this reply was not valid json",
+  "content": "not json at all {",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "tell me about the rules on watermarking",
+  "content": "{\"intent\": \"general_question\", \"changed_facts\": {}, \"topic\": {\"tier\": \"transparency\", \"query\": \"synthetic content marked machine-readable\"}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "is there any route to a lighter classification",
+  "content": "{\"intent\": \"how_to_change\", \"changed_facts\": {}, \"topic\": {\"tier\": \"high_risk\"}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "what's the weather like in Brussels today?",
+  "content": "{\"intent\": \"out_of_scope\", \"changed_facts\": {}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "could you walk me through the outcome",
+  "content": "{\"intent\": \"result_question\", \"changed_facts\": {}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "suppose nothing changes at all",
+  "content": "{\"intent\": \"what_if\", \"changed_facts\": {}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "why is it prohibited?",
+  "content": {
+   "intent": "result_question",
+   "changed_facts": [],
+   "question_kind": "why",
+   "tier": "prohibited",
+   "query": ""
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "why is it transparency?",
+  "content": {
+   "intent": "result_question",
+   "changed_facts": [],
+   "question_kind": "why",
+   "tier": "transparency",
+   "query": ""
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "when does this apply?",
+  "content": {
+   "intent": "result_question",
+   "changed_facts": [],
+   "question_kind": "when",
+   "tier": null,
+   "query": ""
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "when does it apply?",
+  "content": {
+   "intent": "result_question",
+   "changed_facts": [],
+   "question_kind": "when",
+   "tier": null,
+   "query": ""
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "who has to comply?",
+  "content": {
+   "intent": "result_question",
+   "changed_facts": [],
+   "question_kind": "who",
+   "tier": null,
+   "query": ""
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "what do I have to do?",
+  "content": {
+   "intent": "result_question",
+   "changed_facts": [],
+   "question_kind": "todo",
+   "tier": null,
+   "query": ""
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "what do we have to do?",
+  "content": {
+   "intent": "result_question",
+   "changed_facts": [],
+   "question_kind": "todo",
+   "tier": null,
+   "query": ""
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "how can I avoid being prohibited?",
+  "content": {
+   "intent": "how_to_change",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": "prohibited",
+   "query": ""
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "What does Article 5(1)(f) say?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": null,
+   "query": "Article 5(1)(f)"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "what does Art. 50 require?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": "transparency",
+   "query": "Article 50"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "What does Article 50 require?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": "transparency",
+   "query": "Article 50"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "what is a deep fake?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": null,
+   "query": "deep fake definition"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "what does Annex III point 4(a) cover?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": "high_risk",
+   "query": "Annex III 4(a)"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "What does Article 9 require?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": null,
+   "query": "Article 9"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "What are the penalties for breaking the AI Act?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": null,
+   "query": "penalties"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "is my company liable?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": null,
+   "query": "liability"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "What are the obligations for GPAI models?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": null,
+   "query": "GPAI model obligations"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "What does Annex I cover?",
+  "content": {
+   "intent": "general_question",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": null,
+   "query": "Annex I"
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "hello",
+  "content": {
+   "intent": "out_of_scope",
+   "changed_facts": [],
+   "question_kind": "none",
+   "tier": null,
+   "query": ""
+  },
+  "source": "hand-written (test fixture, not an LLM recording)"
+ },
+ {
+  "message": "what if we sold it to retail stores?",
+  "content": "{\"intent\": \"what_if\", \"changed_facts\": {\"ctx_workplace\": \"no\"}}",
+  "source": "hand-written (test fixture, not an LLM recording)"
+ }
+]

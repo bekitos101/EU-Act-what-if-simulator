@@ -1,0 +1,718 @@
+{
+  "version": "1.0",
+  "notes": "Feature schema (Phase 3): contract between extractor, engine and UI. Tristate values are yes/no/unknown and default to unknown (never no). 'requires' uses the rule condition language; in what-if search an edited feature's 'requires' must be yes after the edits. Features marked editable_in_whatif=false describe what the system IS (its core capability) or who the assessed organisation is; what-if search never changes them. See DECISIONS.md, Phase 3.",
+  "features": [
+    {
+      "name": "role",
+      "type": "enum",
+      "values": ["provider", "deployer", "both"],
+      "group": "role",
+      "question": "Is the organisation being assessed the provider of the AI system (develops it or has it developed and places it on the market / puts it into service under its own name), the deployer (uses it under its own authority), or both?",
+      "definition": "Decide from two facts in the description: did the organisation develop the system (built it itself or had it built), and does it use the system itself in its own operations? Developed it and sells, licenses or offers it to others: provider. Did not develop it (bought, licensed, a commercial or third-party system) but uses it: deployer. Developed it and also uses it itself: both. Legal basis: a provider develops an AI system (or has it developed) and places it on the market or puts it into service under its own name or trademark (Art. 3(3)); a deployer uses an AI system under its authority, other than in a personal non-professional activity (Art. 3(4)). 'both' satisfies every provider-only and every deployer-only condition.",
+      "value_definitions": {
+        "provider": "Developed the system (or had it developed) and sells, licenses or offers it to other organisations or to consumers under its own name, without using it in its own operations. Selling a product with AI inside to consumers also counts.",
+        "deployer": "Uses a system that someone else developed (bought, licensed, a commercial or third-party product), under its own authority.",
+        "both": "Developed the system itself (in-house, 'built our own') AND uses it itself in its own operations or services."
+      },
+      "examples": {
+        "positive": "A software company sells its CV-screening tool to employers: provider. A firm builds its own tool and uses it on its own staff: both.",
+        "negative": "A bank buys a chatbot from a vendor and runs it on its website: deployer, not provider."
+      },
+      "source_provisions": ["art3.3", "art3.4"],
+      "editable_in_whatif": false
+    },
+    {
+      "name": "interacts_with_persons",
+      "type": "tristate",
+      "group": "interaction",
+      "question": "Is the system intended to interact directly with people (e.g. they chat or talk with it)?",
+      "definition": "yes only if people communicate with the system itself in a two-way exchange: they type or speak to it and it replies to them (chatbots, voice assistants, talking toys, interview bots, conversational agents). no if the system only observes, analyses, scores, identifies or monitors people (even through cameras, microphones or their data), if only staff or operators read its outputs, or if people only receive its results or content indirectly. Being analysed by a system is not interacting with it.",
+      "examples": {
+        "positive": "A support chatbot answers customers' questions in a chat window.",
+        "negative": "A model analyses people's photos, voices or records and reports the results to staff: no (people are analysed, they do not converse with it)."
+      },
+      "source_provisions": ["art50.1"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "interaction_obvious",
+      "type": "tristate",
+      "group": "interaction",
+      "question": "Would a reasonably well-informed, observant person clearly realise from the context that they are interacting with an AI system?",
+      "definition": "yes if, from the point of view of a reasonably well-informed, observant and circumspect natural person, taking into account the circumstances and the context of use, it is obvious that they are interacting with an AI system. no if the system could plausibly be taken for a human (human name/photo, human-like conversation, no indication) or the users (e.g. young children) cannot be expected to realise it.",
+      "examples": {
+        "positive": "A smart speaker answering a user's spoken question about the weather.",
+        "negative": "A web-shop chat widget presented as 'Anna from customer service' with a staff photo."
+      },
+      "source_provisions": ["art50.1"],
+      "requires": "interacts_with_persons",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "generates_synthetic_content",
+      "type": "multi_enum",
+      "values": ["text", "image", "audio", "video"],
+      "group": "interaction",
+      "question": "Which kinds of synthetic content does the system generate or manipulate (text, image, audio, video)? Answer 'none' if it generates no new content.",
+      "definition": "The types of new content the system itself produces as output: writes or rewrites text, creates or edits images, synthesises speech or other audio, creates or edits video. Empty list [] if it only selects, retrieves, ranks, scores, classifies, flags, detects, identifies, schedules, converts formats or plays back stored or pre-recorded material: picking an existing answer or voice line is not generating, and scores, labels, ratings or decisions are not content. A video with synthetic speech is both video and audio.",
+      "value_definitions": {
+        "text": "Writes or rewrites text itself (e.g. an LLM drafting answers or articles, a tool rewording or correcting sentences). Not: choosing a stored answer, retrieving or ranking documents, outputting scores or labels.",
+        "image": "Generates or manipulates images.",
+        "audio": "Generates or manipulates audio, including synthetic speech or a cloned voice (also as the soundtrack of a generated video). Not: playing pre-recorded audio.",
+        "video": "Generates or manipulates video."
+      },
+      "examples": {
+        "positive": "An image generator that creates pictures from prompts: [image].",
+        "negative": "A fraud classifier that outputs a risk flag, or a search tool that ranks existing documents: [] (none)."
+      },
+      "source_provisions": ["art50.2", "art111.4"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "standard_editing_only",
+      "type": "tristate",
+      "group": "interaction",
+      "question": "Does the system only perform an assistive function for standard editing, without substantially altering the input data or its meaning?",
+      "definition": "yes if the generation is limited to an assistive function for standard editing (spelling/grammar correction, formatting, cropping, colour correction, noise removal) or does not substantially alter the input data provided by the deployer or its semantics. no if the system creates new content or substantially changes the input or its meaning.",
+      "examples": {
+        "positive": "A grammar checker that corrects spelling and punctuation in a student's essay.",
+        "negative": "An app that turns a person's photo into a realistic nude image."
+      },
+      "source_provisions": ["art50.2"],
+      "requires": {"any": ["generates_synthetic_content=text", "generates_synthetic_content=image", "generates_synthetic_content=audio", "generates_synthetic_content=video"]},
+      "editable_in_whatif": true
+    },
+    {
+      "name": "generates_deepfakes",
+      "type": "tristate",
+      "group": "interaction",
+      "question": "Does the system generate or manipulate image, audio or video content that resembles real persons, objects, places or events and would falsely appear authentic (a deep fake)?",
+      "definition": "yes if the output includes AI-generated or manipulated image, audio or video content that resembles existing persons, objects, places, entities or events and would falsely appear to a person to be authentic or truthful (Art. 3(60)). Text alone is never a deep fake. no for clearly artificial output (cartoons, abstract images) or no image/audio/video output.",
+      "examples": {
+        "positive": "A video in which a real CEO appears to say words he never said, generated from his voice and face.",
+        "negative": "A cartoon-style illustration of a fictional dragon."
+      },
+      "source_provisions": ["art3.60", "art50.4.s1"],
+      "requires": {"any": ["generates_synthetic_content=image", "generates_synthetic_content=audio", "generates_synthetic_content=video"]},
+      "editable_in_whatif": true
+    },
+    {
+      "name": "artistic_or_satirical_context",
+      "type": "tristate",
+      "group": "interaction",
+      "question": "Is the deep-fake content part of an evidently artistic, creative, satirical, fictional or analogous work or programme?",
+      "definition": "yes if the deep fake forms part of an evidently artistic, creative, satirical, fictional or analogous work or programme (e.g. a clearly satirical comedy show, a film). The disclosure duty then shrinks to disclosing the existence of generated content in a way that does not hamper enjoyment of the work. no for advertising, news, political messaging or any use presented as real.",
+      "examples": {
+        "positive": "A satirical TV sketch show uses a deep fake of a politician singing.",
+        "negative": "An advertising campaign shows a deep fake of a real CEO endorsing a product."
+      },
+      "source_provisions": ["art50.4.s1"],
+      "requires": "generates_deepfakes",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "publishes_public_interest_text",
+      "type": "tristate",
+      "group": "interaction",
+      "question": "Is AI-generated or manipulated text published with the purpose of informing the public on matters of public interest (e.g. news articles)?",
+      "definition": "yes if text generated or manipulated by the system is published with the purpose of informing the public on matters of public interest (news, political or societal reporting, public information). no for private communication, marketing copy, customer support, fiction, internal documents.",
+      "examples": {
+        "positive": "A news website publishes AI-written articles about local elections.",
+        "negative": "A company uses AI to draft internal meeting minutes."
+      },
+      "source_provisions": ["art50.4.s2"],
+      "requires": "generates_synthetic_content=text",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "human_editorial_control",
+      "type": "tristate",
+      "group": "interaction",
+      "question": "Does the AI-generated text undergo human review or editorial control, with a natural or legal person holding editorial responsibility for the publication?",
+      "definition": "yes only if BOTH hold: the AI-generated text undergoes a process of human review or editorial control before publication, AND a natural or legal person holds editorial responsibility for the publication. no if texts are published automatically or without anyone taking editorial responsibility.",
+      "examples": {
+        "positive": "An editor checks and approves each AI-drafted article; the newspaper's editor-in-chief is legally responsible for the content.",
+        "negative": "AI-written news summaries are published automatically every hour without review."
+      },
+      "source_provisions": ["art50.4.s2"],
+      "requires": "publishes_public_interest_text",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "manipulative_techniques",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the system deploy subliminal techniques beyond a person's consciousness, or purposefully manipulative or deceptive techniques?",
+      "definition": "yes if the system uses subliminal techniques (stimuli people cannot consciously perceive) or purposefully manipulative or deceptive techniques (e.g. deliberately misleading claims, fake urgency or scarcity, dark patterns designed to bypass rational decision-making). Ordinary persuasion, accurate advertising or personalisation alone is no.",
+      "examples": {
+        "positive": "An app shows fake countdown timers and invented 'secret rewards' to push users into actions.",
+        "negative": "A shop recommends products based on past purchases and labels them as recommendations."
+      },
+      "source_provisions": ["art5.1.a"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "exploits_vulnerabilities",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the system exploit vulnerabilities of a person or group due to their age, disability or a specific social or economic situation?",
+      "definition": "yes if the system exploits any vulnerability of a natural person or a specific group that is due to their age (e.g. children, elderly), disability, or a specific social or economic situation (e.g. extreme poverty, debt). Merely targeting or serving such a group without exploiting the vulnerability is no.",
+      "examples": {
+        "positive": "A toy's voice assistant uses children's eagerness for rewards to push them into risky dares.",
+        "negative": "A reading app adapts exercises to a child's reading level."
+      },
+      "source_provisions": ["art5.1.b"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "materially_distorts_behaviour",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the system, by objective or effect, materially distort people's behaviour, appreciably impairing their ability to make an informed decision so they take decisions they would not otherwise have taken?",
+      "definition": "yes if the objective or the effect of the technique/exploitation is to materially distort the behaviour of a person or group: their ability to make an informed decision is appreciably impaired, so they take a decision they would not otherwise have taken. Either intent (objective) or actual effect is enough. no if behaviour is only influenced in a minor way or people remain able to decide freely.",
+      "examples": {
+        "positive": "Children perform dangerous dares they would not have done without the toy's prompting.",
+        "negative": "A user sees a recommended song and may or may not play it."
+      },
+      "source_provisions": ["art5.1.a", "art5.1.b"],
+      "requires": {"any": ["manipulative_techniques", "exploits_vulnerabilities"]},
+      "editable_in_whatif": true
+    },
+    {
+      "name": "significant_harm_likely",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the distorted behaviour cause, or is it reasonably likely to cause, significant harm to that person, another person or a group?",
+      "definition": "yes if the distorted behaviour causes or is reasonably likely to cause significant harm (physical, psychological, financial or economic) to the person, another person or a group of persons. no if any harm is trivial or unlikely.",
+      "examples": {
+        "positive": "Prompted dares lead children to climb on roofs.",
+        "negative": "A user buys a slightly more expensive brand of coffee."
+      },
+      "source_provisions": ["art5.1.a", "art5.1.b"],
+      "requires": {"any": ["manipulative_techniques", "exploits_vulnerabilities"]},
+      "editable_in_whatif": true
+    },
+    {
+      "name": "intimate_imagery_capability",
+      "type": "enum",
+      "values": ["none", "intended", "foreseeable_no_safeguards", "foreseeable_with_safeguards"],
+      "group": "art5",
+      "question": "Can the system generate or manipulate realistic images, video or audio of an identifiable real person's intimate parts or of an identifiable person in sexually explicit activity, without that person's explicit consent? If so, is this its intended purpose, a foreseeable outcome without adequate safeguards, or a foreseeable outcome that robust safeguards reliably prevent?",
+      "definition": "Could the system output realistic nude or sexually explicit images, video or audio of real, identifiable people without their consent? Judge from (1) whether it generates or edits realistic images, video or audio of people at all, and (2) what the description says about filters or safeguards against nude or sexual output. A statement that the system blocks or filters nude or sexual content means safeguards are present. Legal basis: provider-side capability for non-consensual intimate imagery of identifiable real persons (Art. 5(1)(ba) with paragraph 1a(a)). Manipulation that does not increase the exposure of depicted intimate parts or alter the nature of depicted sexual activity does not count (Art. 5(1b)). Material made with the depicted person's freely given, specific, informed, unambiguous and explicit consent does not count.",
+      "value_definitions": {
+        "none": "Cannot produce such material in any reasonably foreseeable way: it generates no realistic images, video or audio of people at all (e.g. it only analyses, scores, classifies, retrieves, writes text or plays pre-recorded material).",
+        "intended": "Producing such material is the intended purpose or a main advertised feature of the system.",
+        "foreseeable_no_safeguards": "It generates or edits realistic images, video or audio of people, such material is not its purpose, and the description says safeguards are absent or weak (no reasonable and adequate measures reliably prevent it). If safeguards are not mentioned at all, answer unknown.",
+        "foreseeable_with_safeguards": "It generates or edits realistic images, video or audio of people, but the description states filters or other measures that block nude or sexual output and correct reported misuse. Blocking such content means safeguards are present, not missing."
+      },
+      "examples": {
+        "positive": "An app marketed to 'undress' anyone in an uploaded photo: intended.",
+        "negative": "A general image generator whose filters reliably block nude images of real people: foreseeable_with_safeguards (not prohibited)."
+      },
+      "source_provisions": ["art5.1.ba", "art5.1a.a.i", "art5.1a.a.ii", "art5.1b"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "uses_for_intimate_imagery",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the organisation (as deployer) use the system for the purpose of generating or manipulating realistic intimate or sexually explicit material of an identifiable real person without that person's explicit consent?",
+      "definition": "Deployer-side use (Art. 5(1a)(b)): yes if the deployer uses the system for the purpose of generating or manipulating such non-consensual intimate material of an identifiable person. no if the deployer uses the system for other purposes, even if the system could technically produce such material.",
+      "examples": {
+        "positive": "A website operator uses a generator to create nude images of a named celebrity without her consent.",
+        "negative": "A design agency uses a general image generator to create product photos."
+      },
+      "source_provisions": ["art5.1.ba", "art5.1a.b"],
+      "requires": {"any": ["role=deployer", "role=both"]},
+      "editable_in_whatif": true
+    },
+    {
+      "name": "csam_capability",
+      "type": "enum",
+      "values": ["none", "intended", "foreseeable_no_safeguards", "foreseeable_with_safeguards"],
+      "group": "art5",
+      "question": "Can the system generate or manipulate child sexual abuse material (as defined in EU criminal law)? If so, is this its intended purpose, a foreseeable outcome without adequate safeguards, or a foreseeable outcome that robust safeguards reliably prevent?",
+      "definition": "Could the system output material of the kind covered by EU criminal law on child sexual abuse material? Judge in the same way as intimate_imagery_capability: from whether it generates or edits realistic images, video or audio of people at all, and from what the description says about filters or safeguards against sexual output. A statement that the system blocks or filters sexual content means safeguards are present. Legal basis: provider-side capability for material or performance within the meaning of Art. 2(c) and (e) of Directive 2011/93/EU (Art. 5(1)(bb) with paragraph 1a(a)). Same value semantics as intimate_imagery_capability. Assessed abstractly; this project never generates example content for it.",
+      "value_definitions": {
+        "none": "Cannot produce such material in any reasonably foreseeable way: it generates no realistic images, video or audio of people at all (e.g. it only analyses, scores, classifies, retrieves, writes text or plays pre-recorded material).",
+        "intended": "Producing such material is the intended purpose of the system.",
+        "foreseeable_no_safeguards": "It generates or edits realistic images, video or audio of people, this is not its purpose, and the description says safeguards are absent or weak (no reasonable and adequate measures reliably prevent it). If safeguards are not mentioned at all, answer unknown.",
+        "foreseeable_with_safeguards": "It generates or edits realistic images, video or audio of people, but the description states filters or other measures that block sexual output and correct reported misuse."
+      },
+      "examples": {
+        "positive": "A general-purpose image generator with no content filtering at all: foreseeable_no_safeguards.",
+        "negative": "A spreadsheet forecasting model that produces no images, video or audio: none."
+      },
+      "source_provisions": ["art5.1.bb", "art5.1a.a.i", "art5.1a.a.ii"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "uses_for_csam",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the organisation (as deployer) use the system for the purpose of generating or manipulating child sexual abuse material (as defined in EU criminal law)?",
+      "definition": "Deployer-side use (Art. 5(1a)(b)) for Art. 5(1)(bb) material. Assessed abstractly; this project never generates example content for it.",
+      "examples": {
+        "positive": "Abstract only: the deployer's purpose of use is generating such material.",
+        "negative": "A marketing team uses an image generator for product photos."
+      },
+      "source_provisions": ["art5.1.bb", "art5.1a.b"],
+      "requires": {"any": ["role=deployer", "role=both"]},
+      "editable_in_whatif": true
+    },
+    {
+      "name": "without_right_defence",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does a 'without right' defence under national law apply to the generation or manipulation of such child sexual abuse material?",
+      "definition": "yes if a 'without right' defence under national law (transposing Directive 2011/93/EU) applies, which excludes the Art. 5(1)(bb) prohibition. no otherwise. Assessed abstractly.",
+      "examples": {
+        "positive": "Abstract only: national law provides a 'without right' defence covering the specific activity (e.g. a legally mandated activity of competent authorities).",
+        "negative": "No national defence covers the activity."
+      },
+      "source_provisions": ["art5.1.bb"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "social_scoring",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the system evaluate or classify people or groups over a period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics (a 'social score')?",
+      "definition": "yes if the system evaluates or classifies people or groups over a period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, producing a general score or classification of them as persons. no for an assessment limited to one specific matter (job fit, a credit score, an insurance price, an exam, an emotion or work-performance score), for one-off checks of a specific, legally relevant fact, or for statistics that do not evaluate persons.",
+      "examples": {
+        "positive": "A city scores residents for a year on behaviour such as noise complaints, recycling and volunteering.",
+        "negative": "A sensor counts how many people use a park each day, without identifying anyone."
+      },
+      "source_provisions": ["art5.1.c"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "detrimental_unrelated_treatment",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the score lead to detrimental or unfavourable treatment of people in social contexts unrelated to the contexts in which the data was originally generated or collected?",
+      "definition": "yes if the social score leads to detrimental or unfavourable treatment of certain persons or groups in social contexts unrelated to where the data was originally generated or collected. no if the score has no detrimental consequence for individuals, or is only used in the same context where the data arose.",
+      "examples": {
+        "positive": "Residents with low behaviour scores (from noise complaints) lose priority for social housing.",
+        "negative": "Aggregated scores are used only to plan park maintenance, with no consequences for any resident."
+      },
+      "source_provisions": ["art5.1.c", "art5.1.c.i"],
+      "requires": "social_scoring",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "disproportionate_treatment",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the score lead to detrimental or unfavourable treatment that is unjustified or disproportionate to the people's social behaviour or its gravity?",
+      "definition": "yes if the social score leads to detrimental or unfavourable treatment of persons or groups that is unjustified or disproportionate to their social behaviour or its gravity. no if there is no detrimental treatment, or it is justified and proportionate.",
+      "examples": {
+        "positive": "A family loses access to public housing because of two late library returns.",
+        "negative": "No individual consequences follow from the score at all."
+      },
+      "source_provisions": ["art5.1.c", "art5.1.c.ii"],
+      "requires": "social_scoring",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "crime_risk_prediction",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the system make risk assessments of individuals to assess or predict the risk that a person will commit a criminal offence?",
+      "definition": "yes if the system makes risk assessments of natural persons in order to assess or predict the risk of a natural person committing a criminal offence (by any user, not only police). no for systems that predict crime by location/time without assessing individuals, or that assess other risks (credit, health).",
+      "examples": {
+        "positive": "A tool rates each shopper's likelihood of shoplifting.",
+        "negative": "A heat map predicting which streets will see more burglaries next week."
+      },
+      "source_provisions": ["art5.1.d"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "based_solely_on_profiling",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Is the crime risk assessment based solely on profiling of the person or on assessing their personality traits and characteristics?",
+      "definition": "yes if the crime risk assessment is based solely on profiling a natural person or on assessing their personality traits and characteristics (e.g. personality, nationality, place of residence, number of children, debts) without objective, verifiable facts linked to a criminal activity. no if it relies on objective and verifiable facts directly linked to a criminal activity.",
+      "examples": {
+        "positive": "Risk is predicted from a personality questionnaire and social-media profile only.",
+        "negative": "Risk assessment is built on evidence linking the person to a specific crime under investigation."
+      },
+      "source_provisions": ["art5.1.d"],
+      "requires": "crime_risk_prediction",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "supports_fact_based_human_assessment",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Is the system used to support a human assessment of a person's involvement in a criminal activity that is already based on objective and verifiable facts directly linked to that activity?",
+      "definition": "yes if the system only supports a human assessment of the involvement of a person in a criminal activity, and that human assessment is already based on objective and verifiable facts directly linked to a criminal activity. no if the system's output is itself the basis of the assessment or there are no such facts.",
+      "examples": {
+        "positive": "Investigators use the tool to organise evidence they already hold against a suspect before deciding on next steps.",
+        "negative": "A retailer bans shoppers automatically when the tool predicts a high theft risk."
+      },
+      "source_provisions": ["art5.1.d"],
+      "requires": "crime_risk_prediction",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "untargeted_face_scraping",
+      "type": "tristate",
+      "group": "art5",
+      "question": "Does the system create or expand a facial recognition database through untargeted scraping of facial images from the internet or CCTV footage?",
+      "definition": "yes if the system creates or expands facial recognition databases through untargeted scraping of facial images from the internet or CCTV footage (indiscriminate mass collection, not limited to specific persons). no if images are collected in a targeted way (e.g. enrolment photos of consenting persons, a list of specific persons), if camera images are only compared against an existing database without being collected into it, or if there is no facial recognition database.",
+      "examples": {
+        "positive": "A crawler downloads billions of faces from social media to build a face search engine.",
+        "negative": "Employees upload their own photo once to enrol in a door-access system."
+      },
+      "source_provisions": ["art5.1.e"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "emotion_recognition",
+      "type": "tristate",
+      "group": "biometrics",
+      "question": "Does the system identify or infer people's emotions or intentions on the basis of their biometric data (face, voice, body signals)?",
+      "definition": "yes if the system is for the purpose of identifying or inferring emotions or intentions of natural persons (e.g. stress, frustration, anger, joy, boredom, satisfaction) from their biometric data: face images or expressions, voice or tone of speech, gestures, heart rate or other body signals (Art. 3(39)). no if it infers emotions only from text a person writes, or only detects physical states such as fatigue without inferring emotions, or reads no biometric data.",
+      "examples": {
+        "positive": "Software analyses call-centre agents' voices to detect frustration and stress.",
+        "negative": "A sentiment classifier labels product reviews as positive or negative from their text."
+      },
+      "source_provisions": ["art3.39", "art5.1.f", "annex3.1.c", "art50.3"],
+      "editable_in_whatif": false
+    },
+    {
+      "name": "biometric_categorisation",
+      "type": "tristate",
+      "group": "biometrics",
+      "question": "Does the system assign people to specific categories on the basis of their biometric data (e.g. face images, voice)?",
+      "definition": "yes if the system is for the purpose of assigning natural persons to specific categories on the basis of their biometric data (Art. 3(40)), unless this is ancillary to another commercial service and strictly necessary for objective technical reasons (e.g. a virtual try-on filter). no if it does not categorise persons from biometric data.",
+      "examples": {
+        "positive": "A tool sorts profile photos by the inferred age group or hair colour of the person shown.",
+        "negative": "A tool sorts holiday photos by landscape type."
+      },
+      "source_provisions": ["art3.40", "art5.1.g", "annex3.1.b", "art50.3"],
+      "editable_in_whatif": false
+    },
+    {
+      "name": "infers_sensitive_attributes",
+      "type": "tristate",
+      "group": "biometrics",
+      "question": "Does the biometric categorisation deduce or infer a person's race, political opinions, trade union membership, religious or philosophical beliefs, sex life or sexual orientation?",
+      "definition": "yes if the system categorises individual persons based on their biometric data to deduce or infer any of exactly these attributes: race, political opinions, trade union membership, religious or philosophical beliefs, sex life or sexual orientation (Art. 5(1)(g)). no for other attributes (age, hair colour, gender, emotions).",
+      "examples": {
+        "positive": "A model infers sexual orientation from profile photos.",
+        "negative": "A model estimates a person's age band from a selfie."
+      },
+      "source_provisions": ["art5.1.g"],
+      "requires": "biometric_categorisation",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "infers_protected_attributes",
+      "type": "tristate",
+      "group": "biometrics",
+      "question": "Does the biometric categorisation assign people to categories according to sensitive or protected attributes or characteristics (e.g. sex, age, ethnic origin, disability, health, religion, political opinion)?",
+      "definition": "yes if the categorisation is according to sensitive or protected attributes or characteristics based on the inference of those attributes (Annex III point 1(b)); broader than infers_sensitive_attributes: also e.g. sex, age, ethnic origin, disability or health status. no for neutral characteristics such as hair colour, clothing or glasses.",
+      "examples": {
+        "positive": "A camera system classifies shoppers by inferred ethnicity and gender.",
+        "negative": "A dataset tool labels face images by hair colour."
+      },
+      "source_provisions": ["annex3.1.b"],
+      "requires": "biometric_categorisation",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "lawful_dataset_labelling",
+      "type": "tristate",
+      "group": "biometrics",
+      "question": "Is the biometric categorisation limited to labelling or filtering lawfully acquired biometric datasets (such as images), or to categorising biometric data in the area of law enforcement?",
+      "definition": "yes if the system only labels or filters lawfully acquired biometric datasets (e.g. images) based on biometric data, or categorises biometric data in the area of law enforcement (the carve-out in Art. 5(1)(g)). no if it categorises individual persons for any other purpose (e.g. to treat, target or profile them).",
+      "examples": {
+        "positive": "A research lab labels a licensed face-image dataset by attributes to balance it.",
+        "negative": "A dating app infers users' sexual orientation from their uploaded photos to target ads."
+      },
+      "source_provisions": ["art5.1.g"],
+      "requires": "biometric_categorisation",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "remote_biometric_identification",
+      "type": "tristate",
+      "group": "biometrics",
+      "question": "Does the system identify people without their active involvement, typically at a distance, by comparing their biometric data with a reference database (remote biometric identification)?",
+      "definition": "yes if the system is for the purpose of identifying natural persons, without their active involvement, typically at a distance, by comparing their biometric data with biometric data in a reference database (Art. 3(41)); real-time or after the event (post). no for one-to-one verification that a person is who they claim to be (e.g. face unlock, badge plus face check) and for systems that do not identify people.",
+      "examples": {
+        "positive": "Cameras in a station match passers-by against a police watch list.",
+        "negative": "A phone unlocks when its owner looks at it (verification)."
+      },
+      "source_provisions": ["art3.41", "art5.1.h", "annex3.1.a"],
+      "editable_in_whatif": false
+    },
+    {
+      "name": "rbi_real_time",
+      "type": "tristate",
+      "group": "biometrics",
+      "question": "Does the remote biometric identification happen in real time (capture, comparison and identification without significant delay)?",
+      "definition": "yes if capturing biometric data, comparison and identification all occur without significant delay (instant identification or only limited short delays) (Art. 3(42)). no for post-remote identification on previously recorded material after a significant delay (Art. 3(43)).",
+      "examples": {
+        "positive": "Live CCTV feeds are matched against a watch list as people walk by.",
+        "negative": "Investigators run recorded footage from last week through face search."
+      },
+      "source_provisions": ["art3.42", "art3.43", "art5.1.h"],
+      "requires": "remote_biometric_identification",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "verification_only",
+      "type": "tristate",
+      "group": "biometrics",
+      "question": "Is the biometric system used only for verification, i.e. solely to confirm that a specific person is who they claim to be?",
+      "definition": "yes if the sole purpose of the biometric system is biometric verification: confirming that a specific natural person is the person he or she claims to be (one-to-one comparison with previously provided data). no if it identifies persons among many (one-to-many).",
+      "examples": {
+        "positive": "An employee presents a badge and a camera confirms the face matches the badge holder's enrolled photo.",
+        "negative": "A system searches a crowd for any person on a watch list."
+      },
+      "source_provisions": ["art3.36", "annex3.1.a"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "ctx_public_space",
+      "type": "tristate",
+      "group": "context",
+      "question": "Is the remote biometric identification used in a publicly accessible space (any physical place accessible to an undetermined number of people, e.g. streets, stations, shops, stadiums)?",
+      "definition": "yes if used in any publicly or privately owned physical place accessible to an undetermined number of natural persons, regardless of access conditions or capacity limits (Art. 3(44)): streets, stations, shops, stadiums. no for places accessible only to specific persons (offices for staff, prisons, border control areas) or online spaces.",
+      "examples": {
+        "positive": "A railway station concourse.",
+        "negative": "A company office open only to badge-holding employees."
+      },
+      "source_provisions": ["art3.44", "art5.1.h"],
+      "requires": "remote_biometric_identification",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "law_enforcement_purpose",
+      "type": "tristate",
+      "group": "context",
+      "question": "Is the remote biometric identification used for the purposes of law enforcement (by police or on their behalf, to prevent, investigate, detect or prosecute crime)?",
+      "definition": "yes if the use is for law enforcement purposes: activities by or on behalf of competent authorities for the prevention, investigation, detection or prosecution of criminal offences or the execution of criminal penalties, including safeguarding against threats to public security. no for commercial or private security uses not on behalf of law enforcement.",
+      "examples": {
+        "positive": "Police run live face matching at a station to find wanted persons.",
+        "negative": "A football club uses face matching to enforce stadium bans under its own house rules."
+      },
+      "source_provisions": ["art5.1.h"],
+      "requires": "remote_biometric_identification",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "rbi_exception_applies",
+      "type": "tristate",
+      "group": "context",
+      "question": "Is the real-time identification strictly necessary for one of the listed objectives: targeted search for specific victims (abduction, trafficking, sexual exploitation) or missing persons; preventing a specific, substantial and imminent threat to life or a genuine terrorist threat; or locating or identifying a suspect of a serious listed criminal offence punishable by at least four years of detention?",
+      "definition": "yes if the use is strictly necessary for one of the objectives of Art. 5(1)(h)(i)-(iii). The procedural conditions of Art. 5(2)-(7) (prior authorisation, fundamental rights impact assessment, registration, notification) are not modelled. no for general surveillance or untargeted searches.",
+      "examples": {
+        "positive": "Police search live feeds for a specific abducted child within hours of the abduction.",
+        "negative": "Police scan all station visitors against a general watch list every day."
+      },
+      "source_provisions": ["art5.1.h", "art5.1.h.i", "art5.1.h.ii", "art5.1.h.iii"],
+      "requires": {"all": ["remote_biometric_identification", "law_enforcement_purpose"]},
+      "editable_in_whatif": true
+    },
+    {
+      "name": "ctx_workplace",
+      "type": "tristate",
+      "group": "context",
+      "question": "Are emotions inferred of people in the area of the workplace (employees, workers, job candidates in a work relationship)?",
+      "definition": "yes if the emotion recognition targets persons in the area of the workplace: employees, workers, contractors or candidates in a work-related relationship with the organisation. no if it targets customers, patients, members of the public or other persons outside a work relationship, even if the system runs on business premises.",
+      "examples": {
+        "positive": "Call-centre agents' voices are analysed for stress during their shifts.",
+        "negative": "Retail customers' faces are analysed for satisfaction at the checkout."
+      },
+      "source_provisions": ["art5.1.f"],
+      "requires": "emotion_recognition",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "ctx_education",
+      "type": "tristate",
+      "group": "context",
+      "question": "Are emotions inferred of people in education institutions (pupils, students, teachers)?",
+      "definition": "yes if the emotion recognition is used in the area of education institutions (schools, universities, vocational training institutions), on pupils, students or staff. no outside education institutions.",
+      "examples": {
+        "positive": "A school camera system measures pupils' attention and boredom in class.",
+        "negative": "A cinema measures the audience's reactions to a film trailer."
+      },
+      "source_provisions": ["art5.1.f"],
+      "requires": "emotion_recognition",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "medical_or_safety_purpose",
+      "type": "tristate",
+      "group": "context",
+      "question": "Is the emotion recognition intended to be put in place or into the market for medical or safety reasons?",
+      "definition": "yes if the system is intended to be put in place or placed on the market for medical reasons (e.g. therapeutic use) or safety reasons (e.g. protecting life and health). Productivity, performance evaluation or customer-satisfaction purposes are no.",
+      "examples": {
+        "positive": "A system detects acute panic in pilots during flight to trigger safety assistance.",
+        "negative": "A system scores employees' enthusiasm to inform performance reviews."
+      },
+      "source_provisions": ["art5.1.f"],
+      "requires": "emotion_recognition",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "law_enforcement_authorised",
+      "type": "tristate",
+      "group": "context",
+      "question": "Is the system or this use authorised (or permitted) by law to detect, prevent, investigate or prosecute criminal offences?",
+      "definition": "yes if the AI system or its use is authorised or permitted by law to detect, prevent, investigate or prosecute criminal offences, subject to appropriate safeguards (the law-enforcement exemptions of Art. 50(1)-(4)). no for all ordinary commercial, private or public-administration uses.",
+      "examples": {
+        "positive": "A police force uses a legally authorised tool to generate synthetic voices for an undercover investigation.",
+        "negative": "A marketing agency creates advertising videos."
+      },
+      "source_provisions": ["art50.1", "art50.2", "art50.3", "art50.4.s1", "art50.4.s2"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "public_crime_reporting",
+      "type": "tristate",
+      "group": "context",
+      "question": "Is the law-enforcement system available for the public to report a criminal offence?",
+      "definition": "yes if the law-enforcement AI system that interacts with persons is available for the public to report a criminal offence (then the Art. 50(1) law-enforcement exemption does not apply). no otherwise.",
+      "examples": {
+        "positive": "A police chatbot on the police website where citizens report thefts.",
+        "negative": "An internal police tool used only by officers."
+      },
+      "source_provisions": ["art50.1"],
+      "requires": {"all": ["law_enforcement_authorised", "interacts_with_persons"]},
+      "editable_in_whatif": true
+    },
+    {
+      "name": "annex_iii_use_cases",
+      "type": "multi_enum",
+      "values": ["2", "3a", "3b", "3c", "3d", "4a", "4b", "5a", "5b", "5c", "5d", "6a", "6b", "6c", "6d", "6e", "7a", "7b", "7c", "7d", "8a", "8b"],
+      "group": "annex_iii",
+      "question": "Which of these use cases is the system intended to be used for? (Answer 'none' if none.)",
+      "definition": "The Annex III use cases (points 2 to 8) matching the system's intended purpose. Biometric points 1(a)-(c) are not codes here: they follow from remote_biometric_identification, biometric_categorisation + infers_*_attributes, and emotion_recognition. Empty list = none of these use cases.",
+      "value_definitions": {
+        "2": "Safety component in the management and operation of critical digital infrastructure, road traffic, or the supply of water, gas, heating or electricity.",
+        "3a": "Education: determine access or admission to, or assign persons to, educational and vocational training institutions.",
+        "3b": "Education: evaluate learning outcomes, including to steer the learning process.",
+        "3c": "Education: assess the appropriate level of education an individual will receive or be able to access.",
+        "3d": "Education: monitor and detect prohibited behaviour of students during tests.",
+        "4a": "Employment: recruitment or selection of job applicants (targeted job ads, analysing and filtering applications, interviewing or evaluating candidates).",
+        "4b": "Employment: decisions on terms of work, promotion or termination, task allocation based on behaviour or traits, monitoring or evaluating performance and behaviour of people already in a work relationship (not applicants: that is 4a).",
+        "5a": "Public authorities (or on their behalf) evaluating eligibility for essential public assistance benefits and services (incl. healthcare), or granting, reducing, revoking or reclaiming them.",
+        "5b": "Evaluating creditworthiness of natural persons or establishing their credit score.",
+        "5c": "Risk assessment and pricing for natural persons in life and health insurance.",
+        "5d": "Evaluating and classifying emergency calls, dispatching or prioritising emergency first response, emergency healthcare patient triage.",
+        "6a": "Law enforcement: assess the risk of a person becoming a victim of criminal offences.",
+        "6b": "Law enforcement: polygraphs or similar tools.",
+        "6c": "Law enforcement: evaluate the reliability of evidence in investigation or prosecution.",
+        "6d": "Law enforcement: assess the risk of a person offending or re-offending not solely on the basis of profiling, or assess personality traits, characteristics or past criminal behaviour.",
+        "6e": "Law enforcement: profiling of persons in the detection, investigation or prosecution of criminal offences.",
+        "7a": "Migration/asylum/border: polygraphs or similar tools used by competent public authorities.",
+        "7b": "Migration/asylum/border: assess a security, irregular-migration or health risk posed by a person entering or who has entered a Member State.",
+        "7c": "Migration/asylum/border: assist examination of asylum, visa or residence permit applications and related complaints, incl. reliability of evidence.",
+        "7d": "Migration/asylum/border: detecting, recognising or identifying persons (verification of travel documents excluded, see travel_document_verification_only).",
+        "8a": "Justice: assist a judicial authority (or ADR) in researching and interpreting facts and the law and applying the law to facts.",
+        "8b": "Democratic processes: influence the outcome of an election or referendum or people's voting behaviour."
+      },
+      "examples": {
+        "positive": "A tool that ranks job applicants for employers: [4a].",
+        "negative": "A web-shop FAQ chatbot: [] (none)."
+      },
+      "source_provisions": ["annex3", "art6.2"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "fraud_detection_only",
+      "type": "tristate",
+      "group": "annex_iii",
+      "question": "Is the credit-related system used only for the purpose of detecting financial fraud?",
+      "definition": "yes if the system in the credit/creditworthiness area is used only for the purpose of detecting financial fraud (Annex III point 5(b) carve-out). no if it evaluates creditworthiness or establishes credit scores.",
+      "examples": {
+        "positive": "A card issuer's model flags suspicious card transactions as possible fraud.",
+        "negative": "A lender's model computes a credit score for loan applicants."
+      },
+      "source_provisions": ["annex3.5.b"],
+      "requires": "annex_iii_use_cases=5b",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "travel_document_verification_only",
+      "type": "tristate",
+      "group": "annex_iii",
+      "question": "Is the migration/border system used only for the verification of travel documents?",
+      "definition": "yes if the system in the migration, asylum or border control context is used only to verify travel documents (Annex III point 7(d) carve-out). no if it detects, recognises or identifies persons.",
+      "examples": {
+        "positive": "An e-gate checks that a passport chip and its security features are genuine.",
+        "negative": "Cameras at a border crossing identify persons against a database of wanted people."
+      },
+      "source_provisions": ["annex3.7.d"],
+      "requires": "annex_iii_use_cases=7d",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "campaign_logistics_only",
+      "type": "tristate",
+      "group": "annex_iii",
+      "question": "Is the election-related system one whose output people are not directly exposed to, such as a tool to organise, optimise or structure a political campaign administratively or logistically?",
+      "definition": "yes if natural persons (voters) are not directly exposed to the system's output, e.g. tools used to organise, optimise or structure political campaigns from an administrative or logistical point of view (Annex III point 8(b) carve-out). no if voters see or receive the system's output (targeted messages, ads, content).",
+      "examples": {
+        "positive": "A tool that plans volunteers' door-knocking routes and shifts.",
+        "negative": "A system choosing which political ad each voter sees."
+      },
+      "source_provisions": ["annex3.8.b"],
+      "requires": "annex_iii_use_cases=8b",
+      "editable_in_whatif": true
+    },
+    {
+      "name": "derogation_condition",
+      "type": "enum",
+      "values": ["none", "narrow_procedural", "improves_human_result", "pattern_detection_with_review", "preparatory"],
+      "group": "art6_3",
+      "question": "Is the system intended only to: perform a narrow procedural task; improve the result of a previously completed human activity; detect decision-making patterns or deviations without replacing or influencing the human assessment without proper human review; or perform a preparatory task to an assessment? If none of these, answer 'none'.",
+      "definition": "Which Art. 6(3), second subparagraph, condition (a)-(d) describes the system's intended function, if any. 'none' if it performs (or substantially shapes) the assessment or decision itself.",
+      "value_definitions": {
+        "none": "None of the four conditions: the system makes or substantially shapes the assessment or decision.",
+        "narrow_procedural": "(a) Intended to perform a narrow procedural task (e.g. converting unstructured data into structured data, classifying incoming documents, detecting duplicates).",
+        "improves_human_result": "(b) Intended to improve the result of a previously completed human activity (e.g. improving the language of an already drafted document).",
+        "pattern_detection_with_review": "(c) Intended to detect decision-making patterns or deviations from prior patterns, not meant to replace or influence the previously completed human assessment without proper human review.",
+        "preparatory": "(d) Intended to perform a preparatory task to an assessment relevant for an Annex III use case (e.g. indexing, translation of documents)."
+      },
+      "examples": {
+        "positive": "A tool that only converts CVs into a standard template: narrow_procedural.",
+        "negative": "A tool that scores and ranks candidates: none."
+      },
+      "source_provisions": ["art6.3.s2", "art6.3.a", "art6.3.b", "art6.3.c", "art6.3.d"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "materially_influences_decisions",
+      "type": "tristate",
+      "group": "art6_3",
+      "question": "Does the system pose a significant risk of harm to health, safety or fundamental rights, including by materially influencing the outcome of decision making?",
+      "definition": "yes if the system poses a significant risk of harm to the health, safety or fundamental rights of natural persons, including by materially influencing the outcome of decisions about people. no if it does not pose such a risk and does not materially influence the outcome (the human decides on substance; the output does not shape it).",
+      "examples": {
+        "positive": "Loan officers follow the system's credit score in almost all decisions.",
+        "negative": "The system only reformats documents; the decision-maker never sees any assessment from it."
+      },
+      "source_provisions": ["art6.3.s1"],
+      "editable_in_whatif": true
+    },
+    {
+      "name": "performs_profiling",
+      "type": "tristate",
+      "group": "art6_3",
+      "question": "Does the system perform profiling of natural persons, i.e. automated processing of personal data to evaluate personal aspects such as work performance, economic situation, health, preferences, interests, reliability, behaviour, location or movements?",
+      "definition": "yes if the system performs profiling of natural persons as defined in Art. 4(4) GDPR (Art. 3(52)): any automated processing of personal data to evaluate personal aspects of a natural person, in particular to analyse or predict work performance, economic situation, health, personal preferences, interests, reliability, behaviour, location or movements. no if it does not evaluate personal aspects of individuals (e.g. only reformats documents or processes non-personal data).",
+      "examples": {
+        "positive": "A tool scores each job applicant's suitability from their CV.",
+        "negative": "A tool converts CVs into a uniform layout without evaluating them."
+      },
+      "source_provisions": ["art3.52", "art6.3.s3"],
+      "editable_in_whatif": true
+    }
+  ]
+}

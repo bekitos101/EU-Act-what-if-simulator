@@ -1,0 +1,41 @@
+# Python environment and dependencies
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# tool caches
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.ipynb_checkpoints/
+
+# secrets
+.env
+
+# generated output: evaluation reports (JSON / Markdown) and logs
+reports/
+*.log
+
+# tests (code, fixtures, scenarios); kept locally only
+tests/
+
+# duplicate of data/raw/eli_reg_2024_1689_2026-07-27_EN_TXT.pdf (the code uses data/raw/)
+/data/*.pdf
+
+# editors / OS
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+DECISIONS.md
+PROGRESS.md
+eu_act_simulator_skill.md
+data/raw/eli_reg_2024_1689_2026-07-27_EN_TXT.pdf
