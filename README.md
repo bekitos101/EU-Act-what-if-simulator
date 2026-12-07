@@ -10,7 +10,7 @@ only sold it to retailers?"*, *"how could we avoid being high-risk?"*.
 > documentation tool without legal effect. Scope: Art. 5, Art. 6(2)-(4) with Annex III,
 > Art. 50, and the application dates in Art. 111(4) and Art. 113.
 
-- **Live demo:** _TODO: Render URL_
+- **Live demo:** <https://eu-ai-act-simulator.onrender.com/> (free hosting: the first visit after a quiet period takes about a minute to wake up)
 - **Demo video (3 min):** _TODO_
 - **Lessons learned:** [Experiences and lessons learned](#experiences-and-lessons-learned)
 
