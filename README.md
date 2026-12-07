@@ -11,8 +11,7 @@ only sold it to retailers?"*, *"how could we avoid being high-risk?"*.
 > Art. 50, and the application dates in Art. 111(4) and Art. 113.
 
 - **Live demo:** <https://eu-ai-act-simulator.onrender.com/> (free hosting: the first visit after a quiet period takes about a minute to wake up)
-- **Demo video (3 min):** _TODO_
-- **Lessons learned:** [Experiences and lessons learned](#experiences-and-lessons-learned)
+- **What went wrong and lessons learned :** [Experiences and lessons learned](#experiences-and-lessons-learned)
 
 ---
 
@@ -79,10 +78,10 @@ So this project replaces "retrieve and generate" with **"read, then decide"**:
 | Decision | the LLM | a **deterministic rules engine** (three-valued logic) |
 | Explanations | generated text | templates built from the rule trace, quotes copied verbatim |
 | What-ifs | re-ask and hope | change one fact, re-run the engine, show the exact difference |
-| "How to avoid X" | not really possible | breadth-first search for the **minimal** set of fact changes |
 | Testing | hard (answers vary) | each stage tested separately; rules tested against labelled scenarios |
 
-This is a **neuro-symbolic** design: the neural part (the LLM) handles language, and the
+This is a **neuro-symbolic** design: the neural part (the LLM) handl| "How to avoid X" | not really possible | breadth-first search for the **minimal** set of fact changes |
+es language, and the
 symbolic part (the rules engine) handles the legal logic. A small piece of retrieval remains:
 general questions ("what does Article 50 require?") use keyword search over the provisions,
 but the answer is the **verbatim** legal text, not generated text.
@@ -484,12 +483,10 @@ python scripts/validate_provisions.py
 
 | Tool | Role |
 |---|---|
-| **Claude Code** (VS Code extension, Claude Opus) | main AI coding assistant: planning, code, tests, debugging, evaluation runs |
-| **Claude Code sub-agents** | agents launched in parallel, one per phase or component (rule base, engine, extractor, API/UI, evaluation, chat), each following the spec and reporting back |
-| **Ollama** + **Qwen 3.5 4B** | local LLM for the first version |
+| **Claude Code** (VS Code extension, Claude Opus) | my AI coding assistant and agent for the whole project|
+| **Ollama** + **Qwen 3.5 4B** | local LLM for the first version; now the optional fallback |
 | **OpenAI API** (`gpt-4.1-mini`) | LLM for the final version |
 
-TODO: other tools I used myself, and what I did by hand.
 
 ### How the work was organised
 
@@ -521,4 +518,51 @@ Prompts that shaped the project (shortened):
 7. *"Keep the code clean, remove the CPU optimisation code, keep the core architecture; we
    will use the OpenAI API."* (the simplification)
 8. *"Add an interview metric, with the results in an Excel file."*
+
+### What went wrong and what had to be fixed
+
+| Problem | How it showed up | Fix |
+|---|---|---|
+| **My Qwen-on-a-CPU rabbit hole** | I was sure that with enough willpower a local 4B model would run well on my CPU-only laptop. It did not: 3–12 minutes per analysis, about 7 hours for one full evaluation, and over 3,000 lines of optimisation code (caching tricks, output caps, merged calls, keep-awake, CPU-specific evaluation code) that had nothing to do with the actual problem | I stopped, switched to the OpenAI API (about 10 s per analysis, better accuracy) and removed the optimisation code. Qwen stays only as an optional fallback |
+| **The laptop throttled and slept** | On battery the CPU dropped to 1.5 GHz; sleep killed two evaluation runs | By hand: plugged in, best-performance power mode, sleep disabled. The evaluation resumed from the cache |
+| **A hidden prompt bug** | Fact definitions were cut at 320 characters, removing the *"no if …"* clause from 23 of 48 definitions | Found only after the 7-hour run, by reading the generated prompt. Fixing it moved macro-F1 from 0.51 to 0.68 |
+| **A wrong diagnosis** | The assistant first blamed "unknown" answers for the low accuracy | Reading every unknown as "no" only raised the headline from 45% to 52%; the real cause was wrong values in a few decisive facts |
+| **Over-engineering for the slow model** | ~280 lines of regular expressions to route chat messages without calling the LLM | Removed with the switch to the API: about 1,000 lines less, no loss of function |
+| **A bug only live testing found** | With clarifying questions open, *"What does Article 50 require?"* was routed as an *answer* | Prompt clarified and a guard added in the service. Mock tests could not catch it: they replay recorded replies |
+| **The first UI was the opposite of a good user experience** | When I tried it myself: after sending a message the app looked frozen for 10–20 s, the old landing page stayed on screen, the sidebar and footer were cluttered, and the landing page was not inviting | Restructured the whole page: the message appears at once with a progress note in the reply, the landing page has a short intro, 3 steps and example cards and disappears when the chat starts, the sidebar holds only the result and the facts, and the disclaimer moved into "About this tool" |
+| **Self-checking evaluation** | The same AI wrote the rules **and** the gold labels, so "100% rule correctness" only shows they agree | Stated as a limitation; the labels are only partly reviewed by me |
+
+### Lessons learned
+
+1. **Structure the source before you use it: hierarchical extraction of the law.** The AI Act
+   PDF is not usable as it is (page headers, footnotes, amendment markers, broken lines). We
+   cleaned it and split it into its real hierarchy, article → paragraph → subparagraph →
+   point, with a stable ID for every provision (`art5.1.f`, `annex3.4.a`). That hierarchy is
+   what everything else stands on: each rule points to an exact provision, every quote can be
+   checked automatically as a substring of the official text, and the chat can answer "what
+   does Article 50 say?" with the verbatim text. The same idea applies to the user's side: the
+   LLM does not write free text, it fills a fixed schema of 48 facts, each with an evidence
+   quote that must appear in the description.
+2. **The LLM formulates, the code is the brain.** LLMs behave unpredictably on input unlike
+   their training data: an Act amended in 2026, unusual system descriptions, edge cases
+   between two articles. A pure LLM answer can skip an exception or invent a citation, and
+   with gpt-4.1-mini the errors became *confident* errors. So the LLM only turns language into
+   facts (and routes chat messages), and deterministic code makes the legal decision. The
+   result is reproducible, every answer can be traced to a rule and a quote, and the rules
+   engine is 100% correct on the gold facts. The weak spot stays visible and measurable.
+3. **Evaluating an AI system was new to me.** I learned to evaluate each stage separately
+   (rules on gold facts, extraction, end-to-end) to see *where* errors come from, and to use
+   metrics I had not used before: macro-F1 so rare `yes` answers count, AUROC to check if
+   the confidence means anything, validity and minimality for counterfactuals, and an
+   interview curve. Two findings surprised me: a high extraction F1 (0.87) still gave only
+   74% correct headlines, because a few decisive facts matter most; and the best improvement
+   came from the design, not the model: 2–3 targeted clarifying questions raise the headline
+   accuracy from 74% to 90%.
+
+### What I would do differently
+
+- Start with a hosted model; go local only if required.
+- Write a small held-out test set *before* tuning the prompt.
+- Make the clarifying-question interview the main evaluation from the start.
+- Review the gold labels with an expert or at least with some knowledgable people.
 
